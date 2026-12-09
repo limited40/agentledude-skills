@@ -1,12 +1,8 @@
 {
   "mcpServers": {
-    "agentledude-law": {
+    "agentledude": {
       "type": "http",
-      "url": "https://mcp.agentledude.com/mcp/law"
-    },
-    "agentledude-learn": {
-      "type": "http",
-      "url": "https://mcp.agentledude.com/mcp/learn"
+      "url": "https://mcp.agentledude.com/mcp"
     }
   }
 }

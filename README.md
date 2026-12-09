@@ -2,13 +2,13 @@
 
 > Agent skills and MCP connections for AI agents. Free, no sign-up, no payment. Install with Claude Code (`/plugin`) or `npx skills`.
 
-AI 에이전트를 위한 스킬 모음입니다(aGentleDude, https://agentledude.com). 플러그인 하나(`agentledude`)에 모든 스킬과 스킬이 쓰는 MCP 서버 연결이 함께 들어 있습니다.
-앱별 설정 안내(스크린샷 포함)는 https://agentledude.com/start 에 있습니다. 모두 무료이고 가입 ·
+AI 에이전트를 위한 스킬 모음입니다(aGentleDude, https://agentledude.com). 플러그인 하나(`agentledude`)에 모든 스킬과 MCP 연결(통합 주소 `https://mcp.agentledude.com/mcp` 하나)이 함께 들어 있습니다.
+앱별 설정 안내는 https://agentledude.com/start 에 있습니다. 모두 무료이고 가입 ·
 결제가 없습니다. 이 저장소는 원본에서 자동으로 만듭니다. 손으로 고치지 마세요.
 
 ## 설치
 
-**Claude Code**: 마켓플레이스를 한 번 더하고 플러그인 하나를 설치합니다. 모든 스킬과 MCP 서버 연결(법령 · 판례 · 서식, 학습 지도)이 함께 들어옵니다.
+**Claude Code**: 마켓플레이스를 한 번 더하고 플러그인 하나를 설치합니다. 모든 스킬과 MCP 연결(통합 주소 하나로 법령 · 판례 · 서식, 학습 지도, 날짜 · 공통 코드의 도구 모두)이 함께 들어옵니다.
 
 ```text
 /plugin marketplace add limited40/agentledude-skills
@@ -17,8 +17,8 @@ AI 에이전트를 위한 스킬 모음입니다(aGentleDude, https://agentledud
 
 Claude Code 2.1.275 이상은 한 줄로도 됩니다: `/plugin install agentledude --marketplace limited40/agentledude-skills`(터미널에서는 `claude plugin install agentledude --marketplace limited40/agentledude-skills`).
 
-**다른 에이전트**(Codex, Cursor, GitHub Copilot, Gemini CLI 등): [`skills`](https://github.com/vercel-labs/skills) CLI로 스킬을 설치합니다.
-이 경우 MCP 서버는 따로 연결합니다(주소는 `plugins/agentledude/.mcp.json`과 아래 "MCP 서버"에 있고, 스킬마다 쓰는 서버는 "스킬" 절에 있습니다).
+**다른 에이전트**(Codex, Gemini CLI 등): [`skills`](https://github.com/vercel-labs/skills) CLI로 스킬을 설치합니다.
+이 경우 MCP는 통합 주소 `https://mcp.agentledude.com/mcp` 하나를 따로 연결합니다(아래 "MCP 서버"). 앱마다의 방법은 https://agentledude.com/start 에 있습니다.
 
 ```bash
 npx skills add limited40/agentledude-skills                               # 고르기
@@ -29,9 +29,8 @@ npx skills add limited40/agentledude-skills --skill korean-law-grounding   # 하
 `compiled/agentledude/`에 있습니다. `compiled/`에서 직접 복사할 때는 스킬 폴더(`skills/<스킬>/`)만 가져가세요. `CLAUDE.md`, `AGENTS.md`,
 `copilot-instructions.md`, `.cursor/rules/`는 프로젝트 전체 지침 파일이라 그대로 복사하면 내 파일을 덮어씁니다.
 
-**Claude 앱**(claude.ai · 데스크톱): 이 저장소의 [Releases](https://github.com/limited40/agentledude-skills/releases)에서 스킬 zip을 내려받아
-**Customize > Skills**에서 올리고 켭니다. 맞춤 스킬은 Pro 이상 요금제에서 되고, 스크립트가 있는 스킬은 코드 실행을 켜야 합니다. MCP 서버는
-**커스텀 커넥터**로 따로 연결합니다(주소는 `plugins/agentledude/.mcp.json`).
+**채팅 앱**(Claude 앱, ChatGPT, Gemini 앱): 통합 주소 `https://mcp.agentledude.com/mcp`를 커스텀 커넥터(앱마다 이름이 다릅니다)로 연결합니다. Skills over MCP를 지원하는
+계정은 커넥터만으로 일부 스킬(스크립트가 없는 것)을 함께 받습니다. 앱마다의 방법은 https://agentledude.com/start 에 있습니다.
 
 **예전 묶음(`law` · `forms` · `learn`)을 설치했다면**: 세 묶음은 플러그인 `agentledude` 하나로 합쳤고, 스킬 저장소도 이 저장소로 옮겼습니다
 (스킬 이름은 그대로입니다). 마켓플레이스를 이 저장소로 한 번 더하면 같은 이름(`agentledude`)의
@@ -44,21 +43,27 @@ npx skills add limited40/agentledude-skills --skill korean-law-grounding   # 하
 
 ## MCP 서버
 
+모든 도구를 쓰려면 이 주소 하나만 연결합니다(플러그인도 이 주소를 잇습니다).
+
+- `agentledude` (Korean law, forms, learning map, dates and codes): `https://mcp.agentledude.com/mcp` — 가입 없이. Every aGentleDude tool in one connection: Korean statutes, precedents and official forms, the Korean curriculum learning map, and Korean holidays, business days and common codes. Read-only.
+
+도구를 일부만 쓰고 싶을 때는 도구 묶음마다의 주소로 연결합니다.
+
 - `agentledude-law` (Korean statutes, precedents and official forms): `https://mcp.agentledude.com/mcp/law` — 가입 없이. Look up Korean statutes in force on a date and court precedents with their sources, verify citations in a text, and find official forms to fill on your computer. Read-only.
 - `agentledude-korea` (Korean holidays, business days and common codes): `https://mcp.agentledude.com/mcp/korea` — 가입 없이. Korean public holidays (substitute, temporary and election days included), business-day arithmetic, and lookups for legal-dong, industry, bank, SWIFT BIC, currency and country codes. Answers come from tables, not memory. Read-only.
 - `agentledude-learn` (Learning map: Korean national curriculum (2022)): `https://mcp.agentledude.com/mcp/learn` — 가입 없이. About 4,400 achievement standards of the Korean national curriculum (2022, official notice text) with their commentary and considerations, and about 3,100 concepts with prerequisite links and their basis. Answers what to know first and the order to learn from a map instead of memory. Read-only.
 
 ## 에이전트별 설치
 
-| 스킬 | Claude Code | Claude 앱(claude.ai · 데스크톱) | Codex · Cursor · Copilot · Gemini CLI 등 | PromptScript |
+| 스킬 | Claude Code | 채팅 앱(Claude 앱 · ChatGPT · Gemini 앱) | Codex · Gemini CLI | PromptScript |
 |---|---|---|---|---|
-| `civil-situations` | 플러그인 설치(MCP 함께 연결) | 릴리스의 zip 올리기, MCP는 커스텀 커넥터로 따로, 코드 실행 필요 | `npx skills add`, MCP 따로 연결 | `prs skills add`, `compiled/` |
-| `criminal-situations` | 플러그인 설치(MCP 함께 연결) | 릴리스의 zip 올리기, MCP는 커스텀 커넥터로 따로, 코드 실행 필요 | `npx skills add`, MCP 따로 연결 | `prs skills add`, `compiled/` |
-| `housing-situations` | 플러그인 설치(MCP 함께 연결) | 릴리스의 zip 올리기, MCP는 커스텀 커넥터로 따로, 코드 실행 필요 | `npx skills add`, MCP 따로 연결 | `prs skills add`, `compiled/` |
-| `korean-law-grounding` | 플러그인 설치(MCP 함께 연결) | 릴리스의 zip 올리기, MCP는 커스텀 커넥터로 따로 | `npx skills add`, MCP 따로 연결 | `prs skills add`, `compiled/` |
-| `korean-study-coach` | 플러그인 설치(MCP 함께 연결) | 릴리스의 zip 올리기, MCP는 커스텀 커넥터로 따로 | `npx skills add`, MCP 따로 연결 | `prs skills add`, `compiled/` |
-| `labor-situations` | 플러그인 설치(MCP 함께 연결) | 릴리스의 zip 올리기, MCP는 커스텀 커넥터로 따로, 코드 실행 필요 | `npx skills add`, MCP 따로 연결 | `prs skills add`, `compiled/` |
-| `official-form-fill` | 플러그인 설치(MCP 함께 연결) | 릴리스의 zip 올리기, MCP는 커스텀 커넥터로 따로, 코드 실행 필요 | `npx skills add`, MCP 따로 연결 | `prs skills add`, `compiled/` |
+| `civil-situations` | 플러그인 설치(MCP 함께 연결) | 커스텀 커넥터(통합 주소)로 도구만 | `npx skills add`, MCP는 통합 주소로 따로 연결 | `prs skills add`, `compiled/` |
+| `criminal-situations` | 플러그인 설치(MCP 함께 연결) | 커스텀 커넥터(통합 주소)로 도구만 | `npx skills add`, MCP는 통합 주소로 따로 연결 | `prs skills add`, `compiled/` |
+| `housing-situations` | 플러그인 설치(MCP 함께 연결) | 커스텀 커넥터(통합 주소)로 도구만 | `npx skills add`, MCP는 통합 주소로 따로 연결 | `prs skills add`, `compiled/` |
+| `korean-law-grounding` | 플러그인 설치(MCP 함께 연결) | 커스텀 커넥터(통합 주소). Skills over MCP를 지원하면 스킬도 | `npx skills add`, MCP는 통합 주소로 따로 연결 | `prs skills add`, `compiled/` |
+| `korean-study-coach` | 플러그인 설치(MCP 함께 연결) | 커스텀 커넥터(통합 주소). Skills over MCP를 지원하면 스킬도 | `npx skills add`, MCP는 통합 주소로 따로 연결 | `prs skills add`, `compiled/` |
+| `labor-situations` | 플러그인 설치(MCP 함께 연결) | 커스텀 커넥터(통합 주소)로 도구만 | `npx skills add`, MCP는 통합 주소로 따로 연결 | `prs skills add`, `compiled/` |
+| `official-form-fill` | 플러그인 설치(MCP 함께 연결) | 커스텀 커넥터(통합 주소)로 도구만 | `npx skills add`, MCP는 통합 주소로 따로 연결 | `prs skills add`, `compiled/` |
 
 ## 스킬
 
@@ -90,8 +95,8 @@ aGentleDude agent skills in one plugin, with its MCP servers: Korean statutes an
 
 ## 한도와 로그인
 
-법령 · 판례 · 서식 서버(`agentledude-law`)는 가입 없이 IP당 1분에 60번, 하루 1,000번까지 부를 수 있습니다. 로그인하면 1분에 600번, 하루 10,000번입니다(하루는 한국 시간 자정에 다시 열립니다). 에이전트를 로그인용 주소
-`https://mcp.agentledude.com/mcp/law/auth`로 연결하면 aGentleDude 로그인 화면이 열리고, 로그인해서 연결을 승인하면 됩니다(OAuth). 자세한 내용: https://agentledude.com/servers/law#limits
+MCP 도구 호출은 가입 없이 IP당 1분에 60번, 하루 1,000번까지입니다. 로그인하면 1분에 600번, 하루 10,000번입니다(하루는 한국 시간 자정에 다시 열립니다). 한도는 주소가 아니라
+IP · 계정마다 셉니다. 에이전트를 로그인용 주소 `https://mcp.agentledude.com/mcp/auth`로 연결하면 aGentleDude 로그인 화면이 열리고, 로그인해서 연결을 승인하면 됩니다(OAuth). 자세한 내용: https://agentledude.com/servers
 
 검색어는 서비스를 고치려고 가려서 90일 동안 남깁니다(번호 모양을 가리고 IP · 계정과 잇지 않음). 남기지 않으려면 연결 주소 끝에 `?zdr=1`을 붙이세요: https://agentledude.com/settings
 
