@@ -14,9 +14,10 @@ done. The values file format is in `references/values.md`.
    - **한글 (.hwpx)**: opens in 한글 (Hancom Office) 2014 or later and 한컴오피스 웹. Most public offices use 한글. The older 한글
      format (.hwp) is not supported; a .hwpx file can be saved as .hwp in 한글.
    - **Word (.docx)**: opens in Microsoft Word, LibreOffice, Google Docs.
-   - A form whose `formats` are `["md"]` is a writing template kept as Markdown, not a file: the engine writes it as **Word (.docx)**,
-     which also opens in 한글, or as **text (.md)** to paste into an email or a message. `get_form` gives the Markdown template
-     whichever `format` you pass.
+   - A form whose `formats` are `["md"]` is a writing template kept as Markdown, not a file: the engine draws it itself as **한글
+     (.hwpx)** (engine 5 and later) or **Word (.docx)** in the same layout, or writes it as **text (.md)** to paste into an email or a
+     message. Offer all three. If the engine is older than 5, offer Word and text only and say the 한글 file needs an update of this
+     skill (or the plugin it came with). `get_form` gives the Markdown template whichever `format` you pass.
 3. Call `get_form` with `formId`, the chosen `format`, `asOf` (the filing date) and `engine`. Tell the person which edition
    (`edition`, `effectiveFrom`) you are using.
 4. Read `instructions` (the form's own 작성방법): it says what goes in each part and what must not be filled by the applicant.
@@ -83,8 +84,8 @@ If a values file is left for any reason (the engine reports `values-not-deleted`
 yourself before you go on. Do not print the values, a values file or the command with the values in it back into the chat.
 
 Leave out `--map` in `cells` mode. Save the output where the person can open it, usually the current working directory, with no
-personal names in the file name. For a Markdown template (`files.template.ext` is `md`) give `--out <name>.docx` or
-`--out <name>.md`.
+personal names in the file name. For a Markdown template (`files.template.ext` is `md`) give `--out <name>.hwpx`, `--out <name>.docx`
+or `--out <name>.md`, as the person chose.
 
 The engine downloads only the public form file and field map by their hash; nothing from the values is sent. It prints
 `{"output", "filled", "warnings", "checks"}`. Exit code 1: a value does not fit the form (the error names the field, not the

@@ -1,15 +1,16 @@
 #!/usr/bin/env python3
 """aGentleDude 서식 채우기 엔진: 공식 서식(.hwpx, .docx)에 값을 채우고, 서식의 모양은 그대로 둔다(docs/adr/0021).
-공식 서식이 없는 서식은 Markdown 원본(.md)으로 오고, 채우면 .md나 .docx를 만든다(엔진 2, docs/adr/0022 2026-11-18 덧붙임).
+공식 서식이 없는 서식은 Markdown 원본(.md)으로 오고, 채우면 .md나 .docx를 만든다(엔진 2, docs/adr/0022 2026-11-18 덧붙임). .hwpx는 엔진 5부터.
 엔진 3(docs/adr/0021 2026-11-22 덧붙임): 값을 표준 입력으로 받거나 값 파일을 엔진이 지우고, 지도의 칸 관계 검사(checks)를 채우기 전에 하고,
 곱셈 검산(multiply)을 한다.
 엔진 4(docs/adr/0021 2026-12-04 덧붙임): docx의 표 안의 표도 hwpx처럼 문서 순서로 센다. 표 안에 표가 있는 docx의 지도는 엔진 4를 요구한다.
+엔진 5(docs/adr/0022 2026-12-10 덧붙임): Markdown 원본을 한글 문서(.hwpx)로도 그린다. Word(.docx)와 같은 블록을 같은 모양으로 그린다.
 
 Commands:
   python3 fill_form.py version
-      {"engine": 4, "mapSchemas": [1], "valuesSchemas": [1]}
+      {"engine": 5, "mapSchemas": [1], "valuesSchemas": [1]}
   python3 fill_form.py fill --template <sha256>.<hwpx|docx|md> [--map <sha256>.json] --values <values.json|-> --out <file>
-      a .md template needs --map and writes --out <file>.docx (Word) or <file>.md (text)
+      a .md template needs --map and writes --out <file>.hwpx (한글), <file>.docx (Word) or <file>.md (text)
       --values -              reads the values (UTF-8 JSON) from standard input, so no values file is written
       --delete-values yes     deletes the values file when the command ends, also when it fails
       {"output": "<file>", "filled": <n>, "warnings": [{"field", "code", "message"}], "checks": [{"id", "result", "message"}]}
@@ -49,7 +50,7 @@ import sys
 import zipfile
 from xml.etree import ElementTree as ET
 
-ENGINE = 4
+ENGINE = 5
 CHECKS_ENGINE = 3  # 지도의 checks는 엔진 3부터 본다. 옛 엔진은 모르는 키라 그냥 지나친다.
 NESTED_ENGINE = 4  # docx의 표 안의 표는 엔진 4부터 센다. 옛 엔진은 본문 바로 아래 표만 세어 표 번호가 달라진다.
 MAP_SCHEMAS = [1]
@@ -539,12 +540,13 @@ class Form:
 # ---- Markdown 원본 서식(파일 없는 서식, 엔진 2) ----
 # 공식 서식이 없는 서식(사직서, 내용증명 등)은 hwpx · docx 대신 Markdown 원본(form.md)과 지도(format "md")로 낸다. 값 자리는 중괄호 두 겹 안의 필드 이름(예: 여는 중괄호 둘 + name + 닫는 중괄호 둘),
 # 반복 행은 필드 이름 뒤에 .열 이름을 붙인 자리가 든 줄 하나(표의 한 행이나 목록 한 줄)이고 항목마다 되풀이한다. 줄 끝의 {.right} · {.center}는 맞춤이다.
-# 채우면 채운 Markdown(.md)이나 그것을 그린 Word 문서(.docx)를 쓴다. docx는 이 엔진이 직접 만드는 최소 WordprocessingML이다.
+# 채우면 채운 Markdown(.md)이나 그것을 그린 Word 문서(.docx) · 한글 문서(.hwpx)를 쓴다. 둘 다 이 엔진이 직접 만드는 최소 꾸러미다(WordprocessingML, OWPML).
 
 PLACEHOLDER = re.compile(r"\{\{\s*([a-z][a-z0-9_]*)(?:\.([a-z][a-z0-9_]*))?\s*\}\}")
 ALIGN = re.compile(r"\s*\{\.(right|center)\}\s*$")
 BLANK = "＿＿＿＿＿＿"
 MD_KINDS = ("set", "check", "rows")
+MD_DRAWN = ("docx", "hwpx")  # Markdown 원본을 그려 내는 문서 형식. hwpx는 엔진 5부터
 
 
 def md_placeholders(text):
@@ -780,15 +782,16 @@ def _table(rows, header):
 
 
 
-def md_to_docx_body(text):
-    """Markdown 블록을 본문 XML로."""
+def md_blocks(text):
+    """Markdown 블록을 차례로: ("heading", 단계, 글, 맞춤) · ("rule",) · ("table", 행들, 머리 행) · ("item", 글, 맞춤) · ("para", 줄들, 맞춤).
+    docx와 hwpx가 같은 블록을 그린다."""
     lines = text.split("\n")
     out, para, para_align, i = [], [], None, 0
 
     def flush():
         nonlocal para, para_align
         if para:
-            out.append(_paragraph(para, align=para_align))
+            out.append(("para", para, para_align))
         para, para_align = [], None
 
     while i < len(lines):
@@ -804,12 +807,12 @@ def md_to_docx_body(text):
         heading = re.match(r"^(#{1,3})\s+(.*)$", stripped)
         if heading:
             flush()
-            out.append(_paragraph([heading.group(2)], style=f"Heading{len(heading.group(1))}", align=align))
+            out.append(("heading", len(heading.group(1)), heading.group(2), align))
             i += 1
             continue
         if re.match(r"^(-{3,}|\*{3,}|_{3,})$", stripped):
             flush()
-            out.append("<w:p/>")
+            out.append(("rule",))
             i += 1
             continue
         if stripped.startswith("|"):
@@ -822,14 +825,13 @@ def md_to_docx_body(text):
             header = len(rows) > 1 and all(re.match(r"^:?-{2,}:?$", c.strip()) for c in rows[1] if c.strip())
             if header:
                 rows = [rows[0]] + rows[2:]
-            out.append(_table(rows, header))
-            out.append("<w:p/>")
+            out.append(("table", rows, header))
             continue
         item = re.match(r"^(\s*)([-*+]|\d+[.)])\s+(.*)$", line)
         if item:
             flush()
             mark = "•" if item.group(2) in "-*+" else item.group(2)
-            out.append(_paragraph([f"{mark} {item.group(3)}"], align=align, indent=True))
+            out.append(("item", f"{mark} {item.group(3)}", align))
             i += 1
             continue
         if para and align != para_align:
@@ -838,6 +840,25 @@ def md_to_docx_body(text):
         para.append(stripped)
         i += 1
     flush()
+    return out
+
+
+def md_to_docx_body(text):
+    """Markdown 블록을 본문 XML로."""
+    out = []
+    for block in md_blocks(text):
+        kind = block[0]
+        if kind == "heading":
+            out.append(_paragraph([block[2]], style=f"Heading{block[1]}", align=block[3]))
+        elif kind == "rule":
+            out.append("<w:p/>")
+        elif kind == "table":
+            out.append(_table(block[1], block[2]))
+            out.append("<w:p/>")
+        elif kind == "item":
+            out.append(_paragraph([block[1]], align=block[2], indent=True))
+        else:
+            out.append(_paragraph(block[1], align=block[2]))
     return "".join(out)
 
 
@@ -898,6 +919,219 @@ def md_to_docx(text, output):
             dst.writestr(zipfile.ZipInfo(name, date_time=(1980, 1, 1, 0, 0, 0)), parts[name].encode("utf-8"), compress_type=zipfile.ZIP_DEFLATED)
 
 
+# Markdown을 한글 문서(.hwpx, OWPML)로. docx와 같은 블록(md_blocks)을 그린다(엔진 5). 한글이 저장한 파일을 줄여 만든 최소 꾸러미이고,
+# 줄 배치(linesegarray)는 쓰지 않는다: 한글이 열 때 다시 계산한다. 단위는 HWPUNIT(1pt = 100).
+
+HWPML = {
+    "ha": "http://www.hancom.co.kr/hwpml/2011/app",
+    "hp": "http://www.hancom.co.kr/hwpml/2011/paragraph",
+    "hs": "http://www.hancom.co.kr/hwpml/2011/section",
+    "hc": "http://www.hancom.co.kr/hwpml/2011/core",
+    "hh": "http://www.hancom.co.kr/hwpml/2011/head",
+}
+HWPX_NS = " ".join(f'xmlns:{k}="{v}"' for k, v in HWPML.items())
+HWPX_PAGE = {"width": 59528, "height": 84188, "left": 5669, "right": 5669, "top": 7087, "bottom": 7087}  # A4, 여백은 docx와 같다
+HWPX_TEXT_WIDTH = HWPX_PAGE["width"] - HWPX_PAGE["left"] - HWPX_PAGE["right"]
+HWPX_LANGS = ("HANGUL", "LATIN", "HANJA", "JAPANESE", "OTHER", "SYMBOL", "USER")
+# 글자 모양: 0 본문, 1 굵게, 2 제목 1, 3 제목 2, 4 제목 3. (높이, 굵게)
+HWPX_CHARS = ((1100, False), (1100, True), (1800, True), (1300, True), (1100, True))
+HWPX_HEADING_CHAR = {1: 2, 2: 3, 3: 4}
+# 문단 모양은 (맞춤, 왼쪽 여백, 첫 줄, 위, 아래)이고 쓰인 차례로 번호를 붙인다. 0은 본문.
+HWPX_ALIGN = {None: "JUSTIFY", "right": "RIGHT", "center": "CENTER"}
+HWPX_HEADING_PARA = {1: ("center", 0, 0, 1200, 1800), 2: (None, 0, 0, 1200, 600), 3: (None, 0, 0, 800, 400)}
+
+
+class HwpxBody:
+    def __init__(self):
+        self.paras = [(None, 0, 0, 0, 600)]
+
+    def para_id(self, align=None, left=0, indent=0, prev=0, after=600):
+        key = (align, left, indent, prev, after)
+        if key not in self.paras:
+            self.paras.append(key)
+        return self.paras.index(key)
+
+    @staticmethod
+    def runs(text, char=0):
+        """글 한 줄을 런으로: **굵게**(본문 글자일 때), \\ 이스케이프, <br>."""
+        out, bold, buf, i = [], False, "", 0
+
+        def flush():
+            nonlocal buf
+            if buf:
+                c = 1 if bold and char == 0 else char
+                out.append(f'<hp:run charPrIDRef="{c}"><hp:t>{_xml(buf)}</hp:t></hp:run>')
+                buf = ""
+
+        while i < len(text):
+            if text.startswith("\\", i) and i + 1 < len(text):
+                buf += text[i + 1]
+                i += 2
+            elif text.startswith("**", i):
+                flush()
+                bold = not bold
+                i += 2
+            elif text.startswith("<br>", i):
+                flush()
+                out.append(f'<hp:run charPrIDRef="{char}"><hp:t><hp:lineBreak/></hp:t></hp:run>')
+                i += 4
+            else:
+                buf += text[i]
+                i += 1
+        flush()
+        return "".join(out)
+
+    def paragraph(self, lines, para=0, char=0):
+        breaks = f'<hp:run charPrIDRef="{char}"><hp:t><hp:lineBreak/></hp:t></hp:run>'
+        body = breaks.join(self.runs(line, char) for line in lines) or f'<hp:run charPrIDRef="{char}"/>'
+        return f'<hp:p id="0" paraPrIDRef="{para}" styleIDRef="0" pageBreak="0" columnBreak="0" merged="0">{body}</hp:p>'
+
+    def table(self, rows, header):
+        columns = max(len(r) for r in rows)
+        width = HWPX_TEXT_WIDTH // columns
+        height = 1000
+        cell_para = self.para_id(after=0)
+        out = [f'<hp:tbl id="0" zOrder="0" numberingType="TABLE" textWrap="TOP_AND_BOTTOM" textFlow="BOTH_SIDES" lock="0" dropcapstyle="None" '
+               f'pageBreak="CELL" repeatHeader="{1 if header else 0}" rowCnt="{len(rows)}" colCnt="{columns}" cellSpacing="0" borderFillIDRef="3" noAdjust="0">'
+               f'<hp:sz width="{width * columns}" widthRelTo="ABSOLUTE" height="{height * len(rows)}" heightRelTo="ABSOLUTE" protect="0"/>'
+               '<hp:pos treatAsChar="1" affectLSpacing="0" flowWithText="1" allowOverlap="0" holdAnchorAndSO="0" vertRelTo="PARA" horzRelTo="COLUMN" '
+               'vertAlign="TOP" horzAlign="LEFT" vertOffset="0" horzOffset="0"/>'
+               '<hp:outMargin left="0" right="0" top="0" bottom="0"/><hp:inMargin left="510" right="510" top="141" bottom="141"/>']
+        for r, cells in enumerate(rows):
+            out.append("<hp:tr>")
+            for c in range(columns):
+                text = cells[c] if c < len(cells) else ""
+                char = 1 if r == 0 and header else 0
+                out.append(f'<hp:tc name="" header="{1 if r == 0 and header else 0}" hasMargin="0" protect="0" editable="0" dirty="0" borderFillIDRef="3">'
+                           '<hp:subList id="" textDirection="HORIZONTAL" lineWrap="BREAK" vertAlign="CENTER" linkListIDRef="0" linkListNextIDRef="0" '
+                           'textWidth="0" textHeight="0" hasTextRef="0" hasNumRef="0">'
+                           f'{self.paragraph([text], cell_para, char)}</hp:subList>'
+                           f'<hp:cellAddr colAddr="{c}" rowAddr="{r}"/><hp:cellSpan colSpan="1" rowSpan="1"/>'
+                           f'<hp:cellSz width="{width}" height="{height}"/><hp:cellMargin left="510" right="510" top="141" bottom="141"/></hp:tc>')
+            out.append("</hp:tr>")
+        out.append("</hp:tbl>")
+        return f'<hp:p id="0" paraPrIDRef="{cell_para}" styleIDRef="0" pageBreak="0" columnBreak="0" merged="0"><hp:run charPrIDRef="0">{"".join(out)}<hp:t/></hp:run></hp:p>'
+
+    def render(self, text):
+        out = []
+        for block in md_blocks(text):
+            kind = block[0]
+            if kind == "heading":
+                align, left, indent, prev, after = HWPX_HEADING_PARA[block[1]]
+                para = self.para_id(block[3] or align, left, indent, prev, after)
+                out.append(self.paragraph([block[2]], para, HWPX_HEADING_CHAR[block[1]]))
+            elif kind == "rule":
+                out.append(self.paragraph([]))
+            elif kind == "table":
+                out.append(self.table(block[1], block[2]))
+                out.append(self.paragraph([]))
+            elif kind == "item":
+                out.append(self.paragraph([block[1]], self.para_id(block[2], 1500, -1500)))
+            else:
+                out.append(self.paragraph(block[1], self.para_id(block[2])))
+        if not out:
+            out.append(self.paragraph([]))
+        # 구역 설정(쪽 크기 · 여백)은 첫 문단의 첫 런에 둔다.
+        p = HWPX_PAGE
+        sec = ('<hp:run charPrIDRef="0"><hp:secPr id="" textDirection="HORIZONTAL" spaceColumns="1134" tabStop="8000" tabStopVal="4000" tabStopUnit="HWPUNIT" '
+               'outlineShapeIDRef="0" memoShapeIDRef="0" textVerticalWidthHead="0" masterPageCnt="0">'
+               '<hp:grid lineGrid="0" charGrid="0" wonggojiFormat="0"/><hp:startNum pageStartsOn="BOTH" page="0" pic="0" tbl="0" equation="0"/>'
+               '<hp:visibility hideFirstHeader="0" hideFirstFooter="0" hideFirstMasterPage="0" border="SHOW_ALL" fill="SHOW_ALL" hideFirstPageNum="0" '
+               'hideFirstEmptyLine="0" showLineNumber="0"/><hp:lineNumberShape restartType="0" countBy="0" distance="0" startNumber="0"/>'
+               f'<hp:pagePr landscape="WIDELY" width="{p["width"]}" height="{p["height"]}" gutterType="LEFT_ONLY">'
+               f'<hp:margin header="0" footer="0" gutter="0" left="{p["left"]}" right="{p["right"]}" top="{p["top"]}" bottom="{p["bottom"]}"/></hp:pagePr>'
+               '<hp:footNotePr><hp:autoNumFormat type="DIGIT" userChar="" prefixChar="" suffixChar=")" supscript="0"/>'
+               '<hp:noteLine length="-1" type="SOLID" width="0.12 mm" color="#000000"/><hp:noteSpacing betweenNotes="283" belowLine="567" aboveLine="850"/>'
+               '<hp:numbering type="CONTINUOUS" newNum="1"/><hp:placement place="EACH_COLUMN" beneathText="0"/></hp:footNotePr>'
+               '<hp:endNotePr><hp:autoNumFormat type="DIGIT" userChar="" prefixChar="" suffixChar=")" supscript="0"/>'
+               '<hp:noteLine length="14692344" type="SOLID" width="0.12 mm" color="#000000"/><hp:noteSpacing betweenNotes="0" belowLine="567" aboveLine="850"/>'
+               '<hp:numbering type="CONTINUOUS" newNum="1"/><hp:placement place="END_OF_DOCUMENT" beneathText="0"/></hp:endNotePr>'
+               '<hp:pageBorderFill type="BOTH" borderFillIDRef="1" textBorder="PAPER" headerInside="0" footerInside="0" fillArea="PAPER">'
+               '<hp:offset left="1417" right="1417" top="1417" bottom="1417"/></hp:pageBorderFill></hp:secPr>'
+               '<hp:ctrl><hp:colPr id="" type="NEWSPAPER" layout="LEFT" colCount="1" sameSz="1" sameGap="0"/></hp:ctrl></hp:run>')
+        first = out[0]
+        cut = first.index(">") + 1
+        out[0] = first[:cut] + sec + first[cut:]
+        return "".join(out)
+
+    def header(self):
+        font = ('<hh:font id="0" face="맑은 고딕" type="TTF" isEmbedded="0"><hh:typeInfo familyType="FCAT_GOTHIC" weight="5" proportion="3" contrast="2" '
+                'strokeVariation="0" armStyle="0" letterform="2" midline="0" xHeight="4"/></hh:font>')
+        faces = "".join(f'<hh:fontface lang="{lang}" fontCnt="1">{font}</hh:fontface>' for lang in HWPX_LANGS)
+        langs = lambda v: " ".join(f'{lang.lower()}="{v}"' for lang in HWPX_LANGS)
+
+        def border_fill(id_, kind):
+            sides = "".join(f'<hh:{side} type="{kind}" width="0.12 mm" color="#000000"/>' for side in ("leftBorder", "rightBorder", "topBorder", "bottomBorder"))
+            return (f'<hh:borderFill id="{id_}" threeD="0" shadow="0" centerLine="NONE" breakCellSeparateLine="0">'
+                    '<hh:slash type="NONE" Crooked="0" isCounter="0"/><hh:backSlash type="NONE" Crooked="0" isCounter="0"/>'
+                    f'{sides}<hh:diagonal type="SOLID" width="0.1 mm" color="#000000"/></hh:borderFill>')
+
+        chars = "".join(
+            f'<hh:charPr id="{i}" height="{h}" textColor="#000000" shadeColor="none" useFontSpace="0" useKerning="0" symMark="NONE" borderFillIDRef="2">'
+            f'<hh:fontRef {langs(0)}/><hh:ratio {langs(100)}/><hh:spacing {langs(0)}/><hh:relSz {langs(100)}/><hh:offset {langs(0)}/>'
+            f'{"<hh:bold/>" if bold else ""}<hh:underline type="NONE" shape="SOLID" color="#000000"/><hh:strikeout shape="NONE" color="#000000"/>'
+            '<hh:outline type="NONE"/><hh:shadow type="NONE" color="#B2B2B2" offsetX="10" offsetY="10"/></hh:charPr>'
+            for i, (h, bold) in enumerate(HWPX_CHARS))
+        paras = "".join(
+            f'<hh:paraPr id="{i}" tabPrIDRef="0" condense="0" fontLineHeight="0" snapToGrid="1" suppressLineNumbers="0" checked="0">'
+            f'<hh:align horizontal="{HWPX_ALIGN[align]}" vertical="BASELINE"/><hh:heading type="NONE" idRef="0" level="0"/>'
+            '<hh:breakSetting breakLatinWord="KEEP_WORD" breakNonLatinWord="KEEP_WORD" widowOrphan="0" keepWithNext="0" keepLines="0" pageBreakBefore="0" lineWrap="BREAK"/>'
+            '<hh:autoSpacing eAsianEng="0" eAsianNum="0"/>'
+            f'<hh:margin><hc:intent value="{indent}" unit="HWPUNIT"/><hc:left value="{left}" unit="HWPUNIT"/><hc:right value="0" unit="HWPUNIT"/>'
+            f'<hc:prev value="{prev}" unit="HWPUNIT"/><hc:next value="{after}" unit="HWPUNIT"/></hh:margin>'
+            '<hh:lineSpacing type="PERCENT" value="160" unit="HWPUNIT"/>'
+            '<hh:border borderFillIDRef="1" offsetLeft="0" offsetRight="0" offsetTop="0" offsetBottom="0" connect="0" ignoreMargin="0"/></hh:paraPr>'
+            for i, (align, left, indent, prev, after) in enumerate(self.paras))
+        return ('<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+                f'<hh:head {HWPX_NS} version="1.4" secCnt="1"><hh:beginNum page="1" footnote="1" endnote="1" pic="1" tbl="1" equation="1"/>'
+                f'<hh:refList><hh:fontfaces itemCnt="{len(HWPX_LANGS)}">{faces}</hh:fontfaces>'
+                f'<hh:borderFills itemCnt="3">{border_fill(1, "NONE")}{border_fill(2, "NONE")}{border_fill(3, "SOLID")}</hh:borderFills>'
+                f'<hh:charProperties itemCnt="{len(HWPX_CHARS)}">{chars}</hh:charProperties>'
+                '<hh:tabProperties itemCnt="1"><hh:tabPr id="0" autoTabLeft="0" autoTabRight="0"/></hh:tabProperties>'
+                f'<hh:paraProperties itemCnt="{len(self.paras)}">{paras}</hh:paraProperties>'
+                '<hh:styles itemCnt="1"><hh:style id="0" type="PARA" name="바탕글" engName="Normal" paraPrIDRef="0" charPrIDRef="0" nextStyleIDRef="0" '
+                'langID="1042" lockForm="0"/></hh:styles></hh:refList>'
+                '<hh:compatibleDocument targetProgram="HWP201X"><hh:layoutCompatibility/></hh:compatibleDocument>'
+                '<hh:docOption><hh:linkinfo path="" pageInherit="0" footnoteInherit="0"/></hh:docOption></hh:head>')
+
+
+HWPX_PARTS = {
+    "mimetype": "application/hwp+zip",
+    "version.xml": ('<?xml version="1.0" encoding="UTF-8" standalone="yes"?><hv:HCFVersion xmlns:hv="http://www.hancom.co.kr/hwpml/2011/version" '
+                    'tagetApplication="WORDPROCESSOR" major="5" minor="0" micro="5" buildNumber="0" os="1" xmlVersion="1.4" '
+                    'application="aGentleDude forms engine" appVersion="5"/>'),
+    "META-INF/container.xml": ('<?xml version="1.0" encoding="UTF-8" standalone="yes"?><ocf:container xmlns:ocf="urn:oasis:names:tc:opendocument:xmlns:container" '
+                               'xmlns:hpf="http://www.hancom.co.kr/schema/2011/hpf"><ocf:rootfiles><ocf:rootfile full-path="Contents/content.hpf" '
+                               'media-type="application/hwpml-package+xml"/></ocf:rootfiles></ocf:container>'),
+    "META-INF/manifest.xml": '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><odf:manifest xmlns:odf="urn:oasis:names:tc:opendocument:xmlns:manifest:1.0"/>',
+    "Contents/content.hpf": ('<?xml version="1.0" encoding="UTF-8" standalone="yes"?><opf:package xmlns:opf="http://www.idpf.org/2007/opf/" '
+                             'xmlns:dc="http://purl.org/dc/elements/1.1/" version="" unique-identifier="" id=""><opf:metadata><opf:title/>'
+                             '<opf:language>ko</opf:language></opf:metadata><opf:manifest>'
+                             '<opf:item id="header" href="Contents/header.xml" media-type="application/xml"/>'
+                             '<opf:item id="section0" href="Contents/section0.xml" media-type="application/xml"/>'
+                             '<opf:item id="settings" href="settings.xml" media-type="application/xml"/></opf:manifest>'
+                             '<opf:spine><opf:itemref idref="header" linear="yes"/><opf:itemref idref="section0" linear="yes"/></opf:spine></opf:package>'),
+    "settings.xml": ('<?xml version="1.0" encoding="UTF-8" standalone="yes"?><ha:HWPApplicationSetting xmlns:ha="http://www.hancom.co.kr/hwpml/2011/app" '
+                     'xmlns:config="urn:oasis:names:tc:opendocument:xmlns:config:1.0"><ha:CaretPosition listIDRef="0" paraIDRef="0" pos="0"/></ha:HWPApplicationSetting>'),
+}
+HWPX_ORDER = ("mimetype", "version.xml", "META-INF/container.xml", "META-INF/manifest.xml", "Contents/content.hpf", "Contents/header.xml",
+              "Contents/section0.xml", "settings.xml")
+
+
+def md_to_hwpx(text, output):
+    """채운 Markdown을 한글 문서(.hwpx)로 쓴다. 같은 글이면 같은 바이트다(zip 시각을 고정한다). mimetype은 맨 앞에 압축 없이 둔다."""
+    body = HwpxBody()
+    section = ('<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+               f'<hs:sec {HWPX_NS}>{body.render(text)}</hs:sec>')
+    parts = dict(HWPX_PARTS)
+    parts["Contents/section0.xml"] = section
+    parts["Contents/header.xml"] = body.header()
+    with zipfile.ZipFile(output, "w", zipfile.ZIP_DEFLATED) as dst:
+        for name in HWPX_ORDER:
+            kind = zipfile.ZIP_STORED if name == "mimetype" else zipfile.ZIP_DEFLATED
+            dst.writestr(zipfile.ZipInfo(name, date_time=(1980, 1, 1, 0, 0, 0)), parts[name].encode("utf-8"), compress_type=kind)
+
+
 def read_markdown(path):
     try:
         with open(path, encoding="utf-8") as f:
@@ -907,15 +1141,17 @@ def read_markdown(path):
 
 
 def fill_markdown(template, fields, given, output):
-    """Markdown 원본을 채워 .md나 .docx로 쓴다. 경고는 빈 자리(blank)다."""
+    """Markdown 원본을 채워 .md, .docx나 .hwpx로 쓴다. 경고는 빈 자리(blank)다."""
     text = read_markdown(template)
     errors = md_map_errors(text, fields)
     if errors:
         raise ValuesError("the field map does not fit form.md: " + "; ".join(errors), "map-invalid")
-    docx = output.lower().endswith(".docx")
-    filled, blank = MarkdownForm(text).fill(fields, given, escape=docx)
-    if docx:
+    ext = output.lower().rsplit(".", 1)[-1]
+    filled, blank = MarkdownForm(text).fill(fields, given, escape=ext in MD_DRAWN)
+    if ext == "docx":
         md_to_docx(filled, output)
+    elif ext == "hwpx":
+        md_to_hwpx(filled, output)
     else:
         with open(output, "w", encoding="utf-8", newline="\n") as f:
             f.write(md_plain(filled))
@@ -1392,7 +1628,7 @@ def fill(args):
         raise ValuesError("--delete-values takes yes")
     template, template_hash = resolve(args["template"], TEMPLATES)
     ext = template.rsplit(".", 1)[-1].lower()
-    outputs = ("md", "docx") if ext == "md" else (ext,)
+    outputs = ("md",) + MD_DRAWN if ext == "md" else (ext,)
     if not any(args["out"].lower().endswith("." + o) for o in outputs):
         raise ValuesError(f"the output must end with .{' or .'.join(outputs)}")
     values = load_values(args["values"])
