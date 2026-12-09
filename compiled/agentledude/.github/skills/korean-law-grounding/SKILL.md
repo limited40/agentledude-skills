@@ -51,7 +51,7 @@ https://agentledude.com/servers/law#connect).
 
 ## Limits and disclaimer
 
-- The service is free and needs no account. Anonymous use allows 60 calls per minute and 1,000 per day per IP (the day resets at midnight Korea time). On HTTP 429, wait for `Retry-After`
+- The service is free and needs no account. Anonymous use allows 60 calls per minute and 1,000 per week per IP (the week resets on Monday 00:00 Korea time). On HTTP 429, wait for `Retry-After`
   seconds. Signing in raises the limit: connect `https://mcp.agentledude.com/mcp/law/auth` (OAuth sign-in to an aGentleDude account,
   see https://agentledude.com/servers/law#limits).
 - The tools return information, not legal advice. End answers that apply the law to someone's situation with a short note that a

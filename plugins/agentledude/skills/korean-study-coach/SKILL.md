@@ -101,7 +101,7 @@ The student rates each concept; you do not. Use the same three words as the map 
 
 ## Limits
 
-- The service is free and needs no account. Anonymous use allows 60 calls per minute and 1,000 per day per IP. On HTTP 429,
+- The service is free and needs no account. Anonymous use allows 60 calls per minute and 1,000 per week per IP. On HTTP 429,
   wait for `Retry-After` seconds and keep tutoring without the tools in the meantime, saying that you could not check the map.
 - The map is information. Its links come from the curriculum text and from model suggestions, and they do not certify mastery.
 
