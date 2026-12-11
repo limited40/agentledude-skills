@@ -88,6 +88,8 @@ If `found` is false, there is no record yet: go to 1b.
   - Record each answer with the item's `id` as `task` and its `activity` and `context` as given; `hints` is how many hints you gave.
     `explained` is true only when every rubric point is met. If `check_answer` returns a `misconception`, add a `conversation`
     observation with `misconception: true` for the concept (the key itself is not sent).
+  - Lesson math is LaTeX (`$…$` inline, `$$…$$` display, `\ce{…}` chemistry). Keep it where your app renders math; where it does not
+    (a terminal, a plain-text app), write it as plain text (`v = v0 + at`, `H2O`) instead of showing backslashes.
   - Never show `meta` (sources, standards, review state) to the student; it is for an adult who asks where the material comes from.
   - Without `lesson`, run the activity yourself as below.
 - Pick the activity type from references/activities.md that fits the choice (`activity` in the choice is a suggestion).
