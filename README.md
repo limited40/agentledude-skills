@@ -45,13 +45,13 @@ npx skills add limited40/agentledude-skills --skill korean-law-grounding   # 하
 
 모든 도구를 쓰려면 이 주소 하나만 연결합니다(플러그인도 이 주소를 잇습니다).
 
-- `agentledude` (Korean law, forms, learning map, dates and codes): `https://mcp.agentledude.com/mcp` — 가입 없이. Every aGentleDude tool in one connection: Korean statutes, precedents and official forms, the Korean curriculum learning map, and Korean holidays, business days and common codes. Read-only.
+- `agentledude` (Korean law, forms, learning map, dates and codes): `https://mcp.agentledude.com/mcp` — 가입 없이. Every aGentleDude tool in one connection: Korean statutes, precedents and official forms, the Korean curriculum learning map, and Korean holidays, business days and common codes. Read-only except reports and a signed-in student's learning record.
 
 도구를 일부만 쓰고 싶을 때는 도구 묶음마다의 주소로 연결합니다.
 
 - `agentledude-law` (Korean statutes, precedents and official forms): `https://mcp.agentledude.com/mcp/law` — 가입 없이. Look up Korean statutes in force on a date and court precedents with their sources, verify citations in a text, and find official forms to fill on your computer. Read-only.
 - `agentledude-korea` (Korean holidays, business days and common codes): `https://mcp.agentledude.com/mcp/korea` — 가입 없이. Korean public holidays (substitute, temporary and election days included), business-day arithmetic, and lookups for legal-dong, industry, bank, SWIFT BIC, currency and country codes. Answers come from tables, not memory. Read-only.
-- `agentledude-learn` (Learning map: Korean national curriculum (2022)): `https://mcp.agentledude.com/mcp/learn` — 가입 없이. About 4,400 achievement standards of the Korean national curriculum (2022, official notice text) with their commentary and considerations, and about 3,100 concepts with prerequisite links and their basis. Answers what to know first and the order to learn from a map instead of memory. Read-only.
+- `agentledude-learn` (Learning map: Korean national curriculum (2022)): `https://mcp.agentledude.com/mcp/learn` — 가입 없이. About 3,300 achievement standards of the Korean national curriculum (2022, official notice text) with their commentary and considerations, and about 2,300 concepts with prerequisite links and their basis, from grade 5 to 12 without arts and PE. Answers what to know first and the order to learn from a map instead of memory. For concepts with a prepared lesson page (three levels of text, items and figures), it returns the summary, page link and items directly. When helping a student study, record their answers on closed items and fixed rules compute a stage per concept and the next choices; a signed-in student keeps that record on their account.
 
 ## 에이전트별 설치
 
@@ -85,7 +85,7 @@ aGentleDude agent skills in one plugin, with its MCP servers: Korean statutes an
 
 #### 학습 (MCP: `agentledude-learn`)
 
-- `korean-study-coach`: Coach a Korean student through the 2022 national curriculum: find what to review first on the curriculum map, let the student rate what they know and compare it with what happens, explain official achievement standards in plain words, and practice with hints instead of handing out answers
+- `korean-study-coach`: Coach a Korean student through the 2022 national curriculum in short activities: record each answer on closed items so fixed rules compute a stage per concept with its evidence, compare it with the student's own pick, let the student choose what comes next, practice with hints instead of answers, draw graphs with real tools, and pick up where they left off when signed in
 
 ## 받은 파일 확인
 

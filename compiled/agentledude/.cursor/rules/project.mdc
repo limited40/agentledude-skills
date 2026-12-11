@@ -594,6 +594,140 @@ with `"marker": "before"`; if it comes after (`특수관계인이 아닌 경우 
 
 ---
 
+### activities.md (from korean-study-coach)
+
+# Activity types
+
+Each activity takes 5 to 10 minutes, stays anchored on one concept's standard, and is generated on the spot (nothing is prepared in advance).
+Dress it with the student's interest tags when they gave any; the standard stays the same.
+
+| `activity` | What you do | Good for |
+|---|---|---|
+| `practice` | Two to four problems from easy to harder, inside the scope the 해설 states. | Building toward 혼자 가능. |
+| `check` | One short task that confirms a self-rating or a misconception hypothesis. | `verify`, `self-check`, `misconception-check` choices. |
+| `review` | One question on a concept checked long ago. | The review question when resuming. |
+| `predict-check` | Ask the student to predict first ("기울기를 2배로 하면 어떻게 될까?"), then let them check with a visual or a calculation. | New concepts; pairs well with a JSXGraph slider. |
+| `explain-back` | The student explains the concept to you as if to a younger student; you ask one follow-up. | Reaching 설명 가능. |
+| `find-misconception` | Show a worked solution with one plausible mistake; the student finds and fixes it. | Misconception hypotheses. |
+| `real-life` | A small task where the concept is a tool in a familiar setting (a phone plan, a water tank, a recipe, a map scale). Record it with `context: new`. | Reaching 다른 맥락에 적용; the interest choice. |
+| `visual` | Show a computed visual first and ask "무엇이 보이니?", then build the idea from what they see. | Extension (deeper) choices and tired students. |
+
+## Keeping it fresh
+
+- Never repeat the same form of a problem the student already knows. Bring known content back as a tool in a new setting instead.
+- The dials give `novelty` in order: `new-context`, `new-node`, `new-activity`, `new-representation` (a different visual form). Take the first one that
+  fits the student's choice.
+- If three activities in a row had the same type, change the type.
+- Depth counts as progress: when the student goes deeper on one concept instead of moving on, say so.
+
+
+---
+
+### observations.md (from korean-study-coach)
+
+# Observations: what to judge and how to send it
+
+An observation judges one answer or one question of the student on narrow, closed items. You judge only these items; the stage is computed
+by fixed rules on the server (rules `learn-mastery-v1`), so the same record always gives the same stage.
+
+Never put the student's words, name, school or any personal detail in an observation. `id` and `task` are short codes
+(letters, digits, `.`, `_`, `-`, up to 40 characters), for example `o7` and `lin-slope-2`. Use a new `task` for a different problem and the same
+`task` when the student retries the same problem.
+
+## Performance (the student solved or explained something)
+
+| Field | Values | How to judge |
+|---|---|---|
+| `kind` | `performance` | |
+| `concept` | concept id | The concept the task is anchored on (one per observation). |
+| `task` | short code | Different problems get different codes. |
+| `success` | true / false | true only if the final answer is correct, or the explanation is complete. |
+| `hints` | 0-5 | Hint steps you gave before the answer. A full worked example counts as 5. |
+| `context` | `same` / `new` | `new` when the concept is used as a tool in a new setting (a recipe, a map scale, another subject). |
+| `activity` | see references/activities.md | |
+| `explained` | true / false | true only if the student explained it in their own words, complete enough that another student could follow, without hints. |
+| `mentionedCore` | true / false | Did they name the core idea of the standard (for example "기울기는 x가 1 늘 때 y가 늘어나는 양")? |
+| `signals` | up to 4 | Mood signals you saw during this answer (below). |
+
+## Conversation (a question, a link they made, a misconception they said)
+
+| Field | Values | How to judge |
+|---|---|---|
+| `kind` | `conversation` | |
+| `concept` | concept id | The concept the question is about. A question about an earlier concept goes on that earlier concept. |
+| `questionLevel` | `term` / `procedure` / `principle` / `boundary` / `connection` | "이게 뭐예요?" term, "어떻게 풀어요?" procedure, "왜 그렇게 돼요?" principle, "이 경우엔 안 되지 않나요?" boundary, "저번에 배운 그거랑 같은 건가요?" connection. |
+| `misconception` | true / false | true when their words rest on a wrong idea ("나누면 항상 작아지는데 왜 커졌어요?"). It is a hypothesis; plan a short check task. |
+| `signals` | up to 4 | |
+
+Conversation observations never move a stage and are never a minus. Do not record "no question" as anything.
+
+## Mood signals
+
+- Bored: `fast-correct` (very fast and right), `short-replies`, `already-know` ("이거 아는 건데"), `off-topic`.
+- Frustrated: `more-hints` (asks for hints more and more), `slow`, `dont-know` ("모르겠어요" again and again), `give-up`.
+
+Tag only what you saw. The dials are adjusted by the rules, not by you.
+
+## How the stages are computed (for explaining them to the student)
+
+- 힌트로 가능 (`with-hints`): solved at least once, hints allowed.
+- 혼자 가능 (`independent`): three different tasks in a row without hints. A miss or a hint breaks the run; the same task counts once.
+- 다른 맥락에 적용 (`transfer`): after that, a new-context task without hints.
+- 설명 가능 (`explain`): after that, a complete explanation in their own words without hints.
+- A stage never goes down. Instead, `confidence` drops when the concept has not been confirmed for a while (after 14 days, halving every 30 days),
+  and `reviewDue` turns true below 0.5. `recentMiss` shows the latest attempt failed or needed two or more hints.
+
+
+---
+
+### visuals.md (from korean-study-coach)
+
+# Visuals
+
+A visual matches the shape of the concept; it is not decoration. A wrong picture does more harm than a wrong sentence, so every coordinate and ratio
+is computed by a tool. Never write coordinates, slopes or angles by hand.
+
+## Which tool, in this order
+
+1. **Interactive, when your client renders HTML** (an HTML artifact, a canvas preview): **JSXGraph**. Load a pinned version from cdnjs, for example
+   `https://cdnjs.cloudflare.com/ajax/libs/jsxgraph/1.9.2/jsxgraphcore.js` and its `jsxgraph.css`. Use `slider` for parameters, `functiongraph`
+   for functions, and a `glider` (a point that slides on the line) to read coordinates. Write labels in the page around the board.
+2. **Static, when you can run Python but not show HTML**: **matplotlib** with numpy. Axes through the origin, integer ticks, a grid, values computed
+   with numpy. **Do not put Korean text inside the image** (the font may be missing and the text breaks); use math symbols in the image and write the
+   Korean explanation outside it.
+3. **No code at all**: a table of values (x, y) and a short text sketch. Say that you could not draw it.
+
+If loading JSXGraph fails (some clients block outside scripts), fall back to step 2, then step 3.
+
+## Linear functions (first unit)
+
+- Board: `boundingbox: [-6, 8, 6, -6]`, `axis: true`.
+- Sliders `a` (slope, -3 to 3, step 0.5) and `b` (y-intercept, -4 to 4, step 1). Graph `x => a.Value() * x + b.Value()`.
+- Predict, act, check: ask "기울기를 2배로 하면 그래프가 어떻게 될까?" before the student moves the slider. Record their answer as an observation
+  (activity `predict-check`).
+- matplotlib: `x = np.linspace(-6, 6, 241)`, `y = a * x + b`, `ax.spines[['left', 'bottom']].set_position('zero')`, hide the top and right spines.
+
+## Amount and timing
+
+- One central visual per activity, with at most three or four lines of text around it.
+- Show the visual first, then ask "무엇이 보이니?", and explain after.
+- Rotate the form of representation across activities (graph, number line, table, diagram): it is a fourth source of novelty.
+- A widget cannot send results back by itself: what the student reached or chose comes back in their own reply, and you record that.
+
+## Concept shapes (for later units)
+
+| Shape of the concept | Visual |
+|---|---|
+| Space and figures | A figure the student can drag (drag a vertex of a triangle and watch the sum of the angles) |
+| Relations between quantities | A graph with sliders |
+| Process and order | A step-by-step flow |
+| Structure and classification | A hierarchy or concept map |
+| Time | A timeline |
+| Comparison | Side-by-side tables |
+
+
+---
+
 ### filling.md (from labor-situations)
 
 # Filling a form with the bundled engine
