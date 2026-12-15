@@ -3,9 +3,12 @@
 An observation judges one answer or one question of the student on narrow, closed items. You judge only these items; the stage is computed
 by fixed rules on the server (rules `learn-mastery-v1`), so the same record always gives the same stage.
 
-Never put the student's words, name, school or any personal detail in an observation. `id` and `task` are short codes
-(letters, digits, `.`, `_`, `-`, up to 40 characters), for example `o7` and `lin-slope-2`. Use a new `task` for a different problem and the same
-`task` when the student retries the same problem.
+For an item of a prepared lesson, `check_answer` returns the finished observations: send them unchanged (fill in `success`, and `explained` for an explain item, only
+when it did not grade). The tables below are for activities you run yourself.
+
+Never put the student's words, name, school or any personal detail in an observation. `task` is a short code
+(letters, digits, `.`, `_`, `-`, up to 40 characters), for example `lin-slope-2`. Use a new `task` for a different problem and the same
+`task` when the student retries the same problem. Leave `id` out: the server makes it, and counts the same observation once when you send it again.
 
 ## Performance (the student solved or explained something)
 
@@ -19,7 +22,6 @@ Never put the student's words, name, school or any personal detail in an observa
 | `context` | `same` / `new` | `new` when the concept is used as a tool in a new setting (a recipe, a map scale, another subject). |
 | `activity` | see references/activities.md | |
 | `explained` | true / false | true only if the student explained it in their own words, complete enough that another student could follow, without hints. |
-| `mentionedCore` | true / false | Did they name the core idea of the standard (for example "기울기는 x가 1 늘 때 y가 늘어나는 양")? |
 | `signals` | up to 4 | Mood signals you saw during this answer (below). |
 
 ## Conversation (a question, a link they made, a misconception they said)
@@ -43,6 +45,7 @@ Tag only what you saw. The dials are adjusted by the rules, not by you.
 
 ## How the stages are computed (for explaining them to the student)
 
+- 미확인 (`unverified`): no successful answer recorded yet.
 - 힌트로 가능 (`with-hints`): solved at least once, hints allowed.
 - 혼자 가능 (`independent`): three different tasks in a row without hints. A miss or a hint breaks the run; the same task counts once.
 - 다른 맥락에 적용 (`transfer`): after that, a new-context task without hints.

@@ -1,6 +1,6 @@
 ---
 name: korean-law-grounding
-description: "Answer from Korean law with sources: confirm articles in force on the reference date and verify every citation before finishing"
+description: "Answer from Korean law with sources: confirm the articles in force on the reference date, read the precedents you rely on, and verify every citation before finishing. Use when someone asks what Korean law or a court says, wants an answer or a document grounded in statutes or precedents, or asks to check citations: 법적으로 어떻게 돼, 이 조문 찾아 줘, 관련 판례, 법령 근거, 법 개정 내용, 인용한 조문이 맞는지 확인. Results are information, not legal advice."
 license: MIT
 compatibility: "Needs the aGentleDude law MCP server (https://mcp.agentledude.com/mcp/law). Free, no sign-up."
 metadata:

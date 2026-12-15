@@ -73,7 +73,7 @@ aGentleDude agent skills in one plugin, with its MCP servers: Korean statutes an
 
 #### 법령 · 판례 (MCP: `agentledude-law`)
 
-- `korean-law-grounding`: Answer from Korean law with sources: confirm articles in force on the reference date and verify every citation before finishing
+- `korean-law-grounding`: Answer from Korean law with sources: confirm the articles in force on the reference date, read the precedents you rely on, and verify every citation before finishing. Use when someone asks what Korean law or a court says, wants an answer or a document grounded in statutes or precedents, or asks to check citations: 법적으로 어떻게 돼, 이 조문 찾아 줘, 관련 판례, 법령 근거, 법 개정 내용, 인용한 조문이 맞는지 확인. Results are information, not legal advice.
 
 #### 상황 · 서식 (MCP: `agentledude-law`)
 
@@ -85,7 +85,7 @@ aGentleDude agent skills in one plugin, with its MCP servers: Korean statutes an
 
 #### 학습 (MCP: `agentledude-learn`)
 
-- `korean-study-coach`: Coach a Korean student through the 2022 national curriculum in short activities: record each answer on closed items so fixed rules compute a stage per concept with its evidence, compare it with the student's own pick, let the student choose what comes next, practice with hints instead of answers, draw graphs with real tools, and pick up where they left off when signed in
+- `korean-study-coach`: Study coach for Korean students (초5~6 · 중 · 고) on the 2022 national curriculum: finds what to review first on the concept map, opens the prepared lesson and its practice items, gives hints instead of answers, explains 성취기준 in plain words, and picks up where the student left off when signed in. Use when a student (or a parent or teacher for them) wants to study, review or practice a school subject such as 수학, 과학, 사회, 국어 or 영어, or asks for homework help, even for a single problem: 공부하고 싶어, 뭐부터 다시 공부해야 해, 이해가 안 돼, 헷갈려, 숙제 도와줘, 이 문제 풀어 줘, 확인 문제 내 줘, 개념 설명해 줘, 시험 대비, 성취기준 뜻, 지난번에 하던 거 이어서 하자.
 
 ## 받은 파일 확인
 

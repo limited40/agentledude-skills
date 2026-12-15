@@ -14,6 +14,22 @@ Dress it with the student's interest tags when they gave any; the standard stays
 | `real-life` | A small task where the concept is a tool in a familiar setting (a phone plan, a water tank, a recipe, a map scale). Record it with `context: new`. | Reaching 다른 맥락에 적용; the interest choice. |
 | `visual` | Show a computed visual first and ask "무엇이 보이니?", then build the idea from what they see. | Extension (deeper) choices and tired students. |
 
+## Why a choice is offered (`reason`)
+
+| `reason` | Meaning |
+|---|---|
+| `misconception-check` | A misconception hypothesis is still open. Check it with `find-misconception` or `check`. |
+| `prerequisite` | A concept right before one the student got stuck on (the first of `checkFirst`). |
+| `self-check` | The student picked 안다, but the record shows less than 혼자 가능. One short check. |
+| `retry` | The latest attempt failed or needed two or more hints. Try again with a fresh problem. |
+| `review` | Confirmed long ago (`reviewDue`). One review question. |
+| `verify` | Picked 안다 with no answer recorded yet. A short check confirms it. |
+| `continue-focus` | Keep going on the concept being studied now. |
+| `frontier` | A new concept whose listed prerequisites are all known. |
+| `transfer` | The concept is at 혼자 가능. Use it in a new setting and record `context: new`. |
+| `explain` | The student explains the concept back (`explain-back`). |
+| `extension` | The next concept this one unlocks, as a stretch. |
+
 ## Keeping it fresh
 
 - Never repeat the same form of a problem the student already knows. Bring known content back as a tool in a new setting instead.
