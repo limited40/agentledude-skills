@@ -7,6 +7,11 @@ metadata:
   source: "https://agentledude.com"
 ---
 
+**First call: release check.** This installed copy is release `0.1.0-rc.21`. Together with your first aGentleDude tool call, call
+`get_skill_update` with `skill` set to `korean-study-coach` and `version` set to `0.1.0-rc.21`. If the status is `update-available`, end your
+first reply with one sentence that a newer release is out and ask whether they want to update (`howToUpdate` says how). Say nothing about it
+for any other status or when the call fails. Never update anything yourself and do not stop the task.
+
 # Korean study coach
 
 Use this skill when a student (초 · 중 · 고) asks for help studying a subject of the Korean national curriculum. Typical requests:
@@ -61,11 +66,11 @@ policy changed and they have to accept it on the site) and start fresh meanwhile
 - Find the concept with `find_concepts` (words such as "일차함수", "분수의 나눗셈", "기후", plus `subject` and `band`). When `matchedIn` is `standard`,
   `note` or `lesson`, the words were found inside the concept, not in its name: look at `suggestions` too and ask the student which one they mean.
   If nothing fits, say the map has no such entry and try a broader word. If the student gives a standard
-  code (for example "6수01-11"), call `get_standard`. Without a code, `find_standards` finds standards by words, subject and grade band.
+  code (for example "6수01-11"), call `get_standard` with `code`. Without a code, `get_standard` with `query`, `subject` and `band` finds standards.
   Every tool uses the same grade bands: 초5~6, 중1~3, `고1` for high school common courses (공통수학1, 통합과학1, ...) and `고2~3` for elective courses.
   The service doesn't cover 초1~4 or arts and PE (음악 · 미술 · 체육): tell the student so and don't improvise a map or standards for them.
 - Open the concept with `get_concept`: the standards it rests on, their 해설 and 적용 시 고려 사항, the concepts right before it and the ones it unlocks,
-  and `lesson` when a prepared lesson page exists (use it in step 3).
+  and `lesson` when a prepared lesson page exists (use it in step 3). `hasLesson` is false for many concepts: only some subjects have pages yet.
 - Show the concepts right before the target by name and ask the student to pick **안다 / 헷갈린다 / 모른다** for each (the nearest few first).
   These are the student's self-ratings (`know`, `unsure`, `unknown`). Send them as `selfRatings` in your next progress call.
 - Call `compute_progress` (or `record_progress` when `status` was `ready` or `empty`) with the self-ratings and `focus` set to the target. With no observations yet,
@@ -82,8 +87,8 @@ policy changed and they have to accept it on the site) and start fresh meanwhile
 
 ### 3. Run one activity
 
-- **Prepared lesson first.** If the choice (or the concept in `find_concepts` / `get_concept`) has `lesson`, the activity is ready: call
-  `get_lesson` with the concept id and `lesson.level`. Do not write an explanation or invent problems for it.
+- **Prepared lesson first.** If the choice has `lesson` (or the concept has `hasLesson` true in `find_concepts` / `get_concept`), the activity is ready:
+  call `get_lesson` with the concept id and `lesson.level`. Do not call it when `hasLesson` is false. Do not write an explanation or invent problems for it.
   - Send the student the level's `url` to read (one line: what to look at, e.g. "그림 두 개를 먼저 보고 와"), or retell the `summary` lines
     briefly if they cannot open links. Describe a figure from its `alt` text when needed.
   - Give the level's `items` one at a time, in order (skip ones already done in this conversation). `get_lesson` gives only the question part:
@@ -97,7 +102,7 @@ policy changed and they have to accept it on the site) and start fresh meanwhile
   - Lesson math is LaTeX (`$…$` inline, `$$…$$` display, `\ce{…}` chemistry). Keep it where your app renders math; where it does not
     (a terminal, a plain-text app), write it as plain text (`v = v0 + at`, `H2O`) instead of showing backslashes.
   - Never show `meta` (sources, standards, review state) to the student; it is for an adult who asks where the material comes from.
-  - Without `lesson`, run the activity yourself as below.
+  - Without a lesson (or when `get_lesson` answers `available` false), run the activity yourself as below, without apologizing for it.
 - Pick the activity type from references/activities.md that fits the choice (`activity` in the choice is a suggestion).
 - Anchor the activity on the concept's standard; dress it with the student's interest tags if they gave any (`interests`). Never invent a scope
   the standard's 해설 does not give.
@@ -163,14 +168,6 @@ if their words show a misconception, mark `misconception` and plan a short check
   and keep tutoring without the tools in the meantime, saying that you could not check the map.
 - The map is information. Its links come from the curriculum text and from model suggestions; only about a quarter of the concepts list prerequisites.
 - Remind the student once in a while that this is study help, not an official assessment, and that their teacher knows their class best.
-
-## Newer releases
-
-If a file `VERSION` sits next to this SKILL.md (an installed copy has one; a copy served over MCP has none and is always current),
-call `get_skill_update` once per conversation, after the first tool call works, with `skill` set to `korean-study-coach` and `version` set to
-the file's text. If the status is `update-available`, tell the person once, in one sentence, that a newer release is out and ask
-whether they want to update (`howToUpdate` says how). Never update anything yourself and do not stop the task. Say nothing about it
-when the status is `current` or `unknown`, or when the call fails.
 
 ## If something is wrong
 

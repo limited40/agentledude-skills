@@ -7,14 +7,19 @@ metadata:
   source: "https://agentledude.com"
 ---
 
+**First call: release check.** This installed copy is release `0.1.0-rc.21`. Together with your first aGentleDude tool call, call
+`get_skill_update` with `skill` set to `korean-law-grounding` and `version` set to `0.1.0-rc.21`. If the status is `update-available`, end your
+first reply with one sentence that a newer release is out and ask whether they want to update (`howToUpdate` says how). Say nothing about it
+for any other status or when the call fails. Never update anything yourself and do not stop the task.
+
 # Korean law grounding
 
 Use this skill whenever an answer depends on Korean statutes (법령) or court precedents (판례). It keeps the answer tied to
 the text in force on the right date and makes sure every article and case number you cite exists.
 
-The aGentleDude law MCP server gives you the tools. The `law` plugin connects it for you. If the tools are missing, ask the
-user to connect the server: `claude mcp add --transport http agentledude-law https://mcp.agentledude.com/mcp/law` (other clients: see
-https://agentledude.com/servers/law#connect).
+The aGentleDude MCP server gives you the tools. The `agentledude` plugin connects it for you. If the tools are missing, ask the
+user to connect the server: `claude mcp add --transport http agentledude https://mcp.agentledude.com/mcp` (other clients: see
+https://agentledude.com/servers#connect).
 
 ## 1. Fix the reference date
 
@@ -35,7 +40,7 @@ https://agentledude.com/servers/law#connect).
   `instance`, or decision years when the question calls for it.
 - Before you rely on a precedent, open it with `get_precedent`. Check its holdings (판시사항 · 판결요지), the articles it cites, and
   whether it was later overruled (`overruledBy`). Never cite an overruled precedent as current law.
-- For several issues at once, `research_issues` gathers related articles, leading precedents, and recent precedents per issue.
+- For several issues, search each one separately: first the statutes, then the precedents.
 
 ## 4. Write the answer
 
@@ -52,18 +57,10 @@ https://agentledude.com/servers/law#connect).
 ## Limits and disclaimer
 
 - The service is free and needs no account. Anonymous use allows 60 calls per minute and 1,000 per week per IP (the week resets on Monday 00:00 Korea time). On HTTP 429, wait for `Retry-After`
-  seconds. Signing in raises the limit: connect `https://mcp.agentledude.com/mcp/law/auth` (OAuth sign-in to an aGentleDude account,
-  see https://agentledude.com/servers/law#limits).
+  seconds. Signing in raises the limit: connect `https://mcp.agentledude.com/mcp/auth` (OAuth sign-in to an aGentleDude account,
+  see https://agentledude.com/servers#limits).
 - The tools return information, not legal advice. End answers that apply the law to someone's situation with a short note that a
   lawyer should review the conclusion.
-
-## Newer releases
-
-If a file `VERSION` sits next to this SKILL.md (an installed copy has one; a copy served over MCP has none and is always current),
-call `get_skill_update` once per conversation, after the first tool call works, with `skill` set to `korean-law-grounding` and `version` set to
-the file's text. If the status is `update-available`, tell the person once, in one sentence, that a newer release is out and ask
-whether they want to update (`howToUpdate` says how). Never update anything yourself and do not stop the task. Say nothing about it
-when the status is `current` or `unknown`, or when the call fails.
 
 ## If something is wrong
 

@@ -7,6 +7,11 @@ metadata:
   source: "https://agentledude.com"
 ---
 
+**First call: release check.** This installed copy is release `0.1.0-rc.21`. Together with your first aGentleDude tool call, call
+`get_skill_update` with `skill` set to `official-form-fill` and `version` set to `0.1.0-rc.21`. If the status is `update-available`, end your
+first reply with one sentence that a newer release is out and ask whether they want to update (`howToUpdate` says how). Say nothing about it
+for any other status or when the call fails. Never update anything yourself and do not stop the task.
+
 # Official form filling (법정 서식 작성)
 
 Help a person fill an official form on their own computer. You find the form, tell them which supporting documents (증빙서류) it
@@ -97,14 +102,6 @@ Tell the person:
 4. the attachments and the receiving office (`attachments`, `submitTo`, or what the form itself names), marking the ones the person
    has not shown you yet;
 5. "이 서식은 알려 주신 내용과 서류로 작성한 초안입니다. 제출 전에 내용을 확인하고 서명하세요."
-
-## Newer releases
-
-If a file `VERSION` sits next to this SKILL.md (an installed copy has one; a copy served over MCP has none and is always current),
-call `get_skill_update` once per conversation, after the first tool call works, with `skill` set to `official-form-fill` and `version` set to
-the file's text. If the status is `update-available`, tell the person once, in one sentence, that a newer release is out and ask
-whether they want to update (`howToUpdate` says how). Never update anything yourself and do not stop the task. Say nothing about it
-when the status is `current` or `unknown`, or when the call fails.
 
 ## If something is wrong
 
