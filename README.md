@@ -8,7 +8,7 @@ AI 에이전트를 위한 스킬 모음입니다(aGentleDude, https://agentledud
 
 ## 설치
 
-**Claude Code**: 마켓플레이스를 한 번 더하고 플러그인 하나를 설치합니다. 모든 스킬과 MCP 연결(통합 주소 하나로 법령 · 판례 · 서식과 학습 지도의 도구 모두)이 함께 들어옵니다.
+**Claude Code**: 마켓플레이스를 한 번 더하고 플러그인 하나를 설치합니다. 모든 스킬과 MCP 연결(통합 주소 하나로 법령 · 판례 · 서식의 도구 모두)이 함께 들어옵니다.
 
 ```text
 /plugin marketplace add limited40/agentledude-skills
@@ -40,7 +40,7 @@ npx skills add limited40/agentledude-skills --skill korean-law-grounding   # 하
 계정은 커넥터만으로 일부 스킬(스크립트가 없는 것)을 함께 받습니다. 앱마다의 방법은 https://agentledude.com/start 에 있습니다.
 
 **예전 묶음(`law` · `forms` · `learn`)을 설치했다면**: 세 묶음은 플러그인 `agentledude` 하나로 합쳤고, 스킬 저장소도 이 저장소로 옮겼습니다
-(스킬 이름은 그대로입니다). 마켓플레이스를 이 저장소로 한 번 더하면 같은 이름(`agentledude`)의
+(스킬 이름은 그대로이고, 공부 스킬 `korean-study-coach`는 없앴습니다. 공부는 https://agentledude.com/learn 에서 합니다). 마켓플레이스를 이 저장소로 한 번 더하면 같은 이름(`agentledude`)의
 마켓플레이스가 이 저장소를 가리키고, 예전 묶음은 새 이름으로 이어집니다. 플러그인이 보이지 않으면 설치합니다.
 
 ```text
@@ -52,12 +52,11 @@ npx skills add limited40/agentledude-skills --skill korean-law-grounding   # 하
 
 모든 도구를 쓰려면 이 주소 하나만 연결합니다(플러그인도 이 주소를 잇습니다).
 
-- `agentledude` (Korean law, forms and study help): `https://mcp.agentledude.com/mcp` — 가입 없이. aGentleDude's law and study tools in one connection: Korean statutes, precedents and official forms, and the Korean curriculum learning map. Read-only except reports and a signed-in student's learning record.
+- `agentledude` (Korean law and forms): `https://mcp.agentledude.com/mcp` — 가입 없이. aGentleDude's law tools in one connection: Korean statutes, precedents and official forms. Read-only except reports.
 
 도구를 일부만 쓰고 싶을 때는 도구 묶음마다의 주소로 연결합니다.
 
 - `agentledude-law` (Korean statutes, precedents and official forms): `https://mcp.agentledude.com/mcp/law` — 가입 없이. Look up Korean statutes in force on a date and court precedents with their sources, verify citations in a text, and find official forms to fill on your computer. Read-only.
-- `agentledude-learn` (Learning map: Korean national curriculum (2022)): `https://mcp.agentledude.com/mcp/learn` — 가입 없이. About 3,300 achievement standards of the Korean national curriculum (2022, official notice text) with their commentary and considerations, and about 2,300 concepts with prerequisite links and their basis, from grade 5 to 12 without arts and PE. Answers what to know first and the order to learn from a map instead of memory. For concepts with a prepared lesson page (three levels of text, items and figures), it returns the summary, page link and items directly. When helping a student study, record their answers on closed items and fixed rules compute a stage per concept and the next choices; a signed-in student keeps that record on their account.
 
 ## 에이전트별 설치
 
@@ -65,14 +64,13 @@ npx skills add limited40/agentledude-skills --skill korean-law-grounding   # 하
 |---|---|---|---|---|
 | `korean-law-grounding` | 플러그인 설치(MCP 함께 연결) | 커스텀 커넥터(통합 주소). Skills over MCP를 지원하면 스킬도 | `npx skills add`, MCP는 통합 주소로 따로 연결 | `prs skills add`, `compiled/` |
 | `korean-legal-situations` | 플러그인 설치(MCP 함께 연결) | 커스텀 커넥터(통합 주소)로 도구만 | `npx skills add`, MCP는 통합 주소로 따로 연결 | `prs skills add`, `compiled/` |
-| `korean-study-coach` | 플러그인 설치(MCP 함께 연결) | 커스텀 커넥터(통합 주소). Skills over MCP를 지원하면 스킬도 | `npx skills add`, MCP는 통합 주소로 따로 연결 | `prs skills add`, `compiled/` |
 | `official-form-fill` | 플러그인 설치(MCP 함께 연결) | 커스텀 커넥터(통합 주소)로 도구만 | `npx skills add`, MCP는 통합 주소로 따로 연결 | `prs skills add`, `compiled/` |
 
 ## 스킬
 
 ### `agentledude` (aGentleDude)
 
-aGentleDude agent skills in one plugin, with its MCP server: Korean statutes and court precedents with checked citations; Korean official forms (법정 서식) filled on the official template as 한글 (.hwpx) or Word (.docx), with one skill that walks a whole matter (housing, work, civil, criminal); and study help for Korean students on the 2022 national curriculum map. Free, no sign-up, no payment. Personal details for forms never leave your computer. Results are information and drafts, not legal or tax advice or an assessment.
+aGentleDude agent skills in one plugin, with its MCP server: Korean statutes and court precedents with checked citations; Korean official forms (법정 서식) filled on the official template as 한글 (.hwpx) or Word (.docx), with one skill that walks a whole matter (housing, work, civil, criminal). Free, no sign-up, no payment. Personal details for forms never leave your computer. Results are information and drafts, not legal or tax advice.
 
 #### 법령 · 판례 (MCP: `agentledude-law`)
 
@@ -82,10 +80,6 @@ aGentleDude agent skills in one plugin, with its MCP server: Korean statutes and
 
 - `korean-legal-situations`: Walk a person through a Korean legal matter step by step, from what to do first to filled forms: housing (전세보증금 반환, 임차권등기명령, 주택 취득세), work (임금체불, 부당해고), money and civil suits (빌려준 돈, 내용증명, 지급명령, 소장 답변서) and criminal complaints (고소장, 불송치 이의신청, 합의서). The steps, forms and statutes come from the aGentleDude law MCP (get_situation); every rule and deadline comes from the statute text, and the forms are filled on the person's computer as 한글 (.hwpx), Word (.docx) or text. Use when someone says 보증금을 못 받았어요, 집주인이 보증금을 안 줘요, 취득세 신고, 월급을 못 받았어요, 퇴직금을 안 줘요, 노동청 진정서, 대지급금, 해고당했어요, 빌려준 돈을 못 받았어요, 차용증, 소액사건, 소장을 받았어요, 답변서 작성, 고소장 작성, 사기 고소, 불송치 결정, 처벌불원서 or 탄원서.
 - `official-form-fill`: Fill a Korean form (법정 서식: the 별지 forms attached to statutes such as 신청서, 신고서, 확인서, forms published by agencies and courts, and writing templates) on the person's computer as a 한글 (.hwpx) or Word (.docx) file: find the form with the aGentleDude law MCP (search_forms), prepare the edition in force with get_form, tell the person which supporting documents (증빙서류) to attach and which ones hold the facts, read the documents they share on their computer, ask for the rest, and fill it with the bundled engine. Use when someone asks to fill in, write or prepare a Korean government form, 서식 작성, 신청서 작성, 신고서 작성, 첨부 서류, 증빙서류, or names a 별지 서식.
-
-#### 학습 (MCP: `agentledude-learn`)
-
-- `korean-study-coach`: Study coach for Korean students (초5~6 · 중 · 고) on the 2022 national curriculum: finds what to review first on the concept map, opens the prepared lesson and its practice items, gives hints instead of answers, explains 성취기준 in plain words, and picks up where the student left off when signed in. Use when a student (or a parent or teacher for them) wants to study, review or practice a school subject such as 수학, 과학, 사회, 국어 or 영어, or asks for homework help, even for a single problem: 공부하고 싶어, 뭐부터 다시 공부해야 해, 이해가 안 돼, 헷갈려, 숙제 도와줘, 이 문제 풀어 줘, 확인 문제 내 줘, 개념 설명해 줘, 시험 대비, 성취기준 뜻, 지난번에 하던 거 이어서 하자.
 
 ## 받은 파일 확인
 

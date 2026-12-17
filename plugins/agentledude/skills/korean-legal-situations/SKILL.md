@@ -8,8 +8,8 @@ metadata:
   domain: "housing, labor, civil, criminal"
 ---
 
-**First call: release check.** This installed copy is release `0.1.0-rc.21`. Together with your first aGentleDude tool call, call
-`get_skill_update` with `skill` set to `korean-legal-situations` and `version` set to `0.1.0-rc.21`. If the status is `update-available`, end your
+**First call: release check.** This installed copy is release `0.1.0-rc.22`. Together with your first aGentleDude tool call, call
+`get_skill_update` with `skill` set to `korean-legal-situations` and `version` set to `0.1.0-rc.22`. If the status is `update-available`, end your
 first reply with one sentence that a newer release is out and ask whether they want to update (`howToUpdate` says how). Say nothing about it
 for any other status or when the call fails. Never update anything yourself and do not stop the task.
 
